@@ -23,7 +23,10 @@ class AppSmokeTest {
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
     @After fun reset() {
-        SettingsStore(context).apiKey = ""
+        SettingsStore(context).apply {
+            apiKey = ""
+            model = ""
+        }
         HistoryStore(context).use { it.clear() }
     }
 
@@ -33,6 +36,16 @@ class AppSmokeTest {
         assertEquals("test-key-not-a-real-key", SettingsStore(context).apiKey)
         val prefs = context.getSharedPreferences("settings", 0)
         assertFalse(prefs.all.values.any { it.toString().contains("test-key-not-a-real-key") })
+    }
+
+    @Test fun modelSettingDefaultsPersistsAndResets() {
+        val settings = SettingsStore(context)
+        settings.model = ""
+        assertEquals("gemini-transcribe-live-1", settings.model)
+        settings.model = "models/gemini-3.5-transcribe-live"
+        assertEquals("gemini-3.5-transcribe-live", SettingsStore(context).model)
+        settings.model = "  "
+        assertEquals("gemini-transcribe-live-1", SettingsStore(context).model)
     }
 
     @Test fun historyPersistsAndCanDeleteIndividualRecords() {

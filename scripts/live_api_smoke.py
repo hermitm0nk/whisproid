@@ -18,7 +18,7 @@ async def run():
            "google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?"
            + urlencode({"key": key}))
     setup = {"setup": {
-        "model": "models/gemini-3.5-transcribe-live",
+        "model": "models/gemini-transcribe-live-1",
         "generationConfig": {"responseModalities": ["TEXT"]},
         "realtimeInputConfig": {"automaticActivityDetection": {"disabled": True}},
         "inputAudioTranscription": {"mode": "SMART"},

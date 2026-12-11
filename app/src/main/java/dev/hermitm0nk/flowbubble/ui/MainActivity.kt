@@ -20,6 +20,7 @@ import android.view.ViewGroup
 import android.widget.*
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import dev.hermitm0nk.flowbubble.core.DEFAULT_TRANSCRIPTION_MODEL
 import dev.hermitm0nk.flowbubble.core.MicrophoneService
 import dev.hermitm0nk.flowbubble.data.HistoryStore
 import dev.hermitm0nk.flowbubble.data.SettingsStore
@@ -157,6 +158,33 @@ class MainActivity : Activity() {
             showSettings()
         }
         root.addView(text("The key is used by this app to connect directly to Google's Gemini Live API. Never share screenshots or backups containing credentials.", 13, false), spaced())
+        root.addView(text("Transcription model", 16, true), spaced())
+        val activeModel = settings.model
+        root.addView(text(
+            if (activeModel == DEFAULT_TRANSCRIPTION_MODEL) "Active model: $activeModel (default)" else "Active model: $activeModel",
+            13, false,
+        ), spaced())
+        val modelInput = EditText(this).apply {
+            hint = DEFAULT_TRANSCRIPTION_MODEL
+            setText(activeModel)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            setSingleLine(true)
+            setTextColor(ink); setHintTextColor(if (settings.darkMode) 0xffaaaaaa.toInt() else 0xff777777.toInt())
+            background = rounded(surface, 14)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+        }
+        root.addView(modelInput, spaced())
+        addButton("Save model", false) {
+            settings.model = modelInput.text.toString()
+            Toast.makeText(this, "Model saved: ${settings.model}", Toast.LENGTH_SHORT).show()
+            showSettings()
+        }
+        if (activeModel != DEFAULT_TRANSCRIPTION_MODEL) addButton("Reset to default model", false) {
+            settings.model = ""
+            Toast.makeText(this, "Reset to default model: $DEFAULT_TRANSCRIPTION_MODEL", Toast.LENGTH_SHORT).show()
+            showSettings()
+        }
+        root.addView(text("Default: $DEFAULT_TRANSCRIPTION_MODEL. Leave blank to restore the default. Accepts either a model ID or models/<id>.", 13, false), spaced())
         root.addView(text("Battery and background use", 20, true), spaced())
         root.addView(text("If Android stops dictation in the background, open App info → Battery (or App battery usage) and choose Unrestricted, if your device offers it. This is optional and may increase battery use. Whisproid does not request an exemption automatically.", 13, false), spaced())
         addButton("Open Whisproid app settings", false) { openAppSettings() }

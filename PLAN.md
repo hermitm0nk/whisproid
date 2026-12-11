@@ -1,5 +1,11 @@
 # Plan and progress
 
+## 0.2.5 configurable model and gemini-transcribe-live-1 default
+
+- [x] Update the default Live transcription model from `gemini-3.5-transcribe-live` to `gemini-transcribe-live-1` (normalized to `models/gemini-transcribe-live-1` in the WebSocket setup payload).
+- [x] Add a Transcription model setting in Settings so users can type a custom model ID or clear/reset it to restore the default, while preserving existing saved API keys, bubble settings, and transcript history on in-place upgrades (`versionCode` 9, `versionName` `0.2.5`).
+- [ ] Verify the release in CI (emulator matrix, real Gemini Live integration test, and audio E2E) and confirm in-place installation over `v0.2.4` on the user's physical device.
+
 ## 0.2.4 placeholder correction
 
 - [x] Physical-device screenshots show WhatsApp prepending its visible "Message" placeholder despite v0.2.3's hint metadata check.

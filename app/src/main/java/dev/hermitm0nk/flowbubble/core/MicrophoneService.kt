@@ -76,9 +76,10 @@ class MicrophoneService : Service() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             listener?.onFailure("Grant microphone permission in the app first"); return false
         }
-        val apiKey = SettingsStore(this).apiKey
+        val settings = SettingsStore(this)
+        val apiKey = settings.apiKey
         if (apiKey.isBlank()) { listener?.onFailure("Add an API key in Whisproid settings"); return false }
-        val next = Session(apiKey)
+        val next = Session(apiKey, settings.model)
         session = next
         listener?.onState("recording")
         next.start()
@@ -118,7 +119,7 @@ class MicrophoneService : Service() {
         super.onDestroy()
     }
 
-    private inner class Session(private val apiKey: String) {
+    private inner class Session(private val apiKey: String, private val model: String) {
         private val lock = Any()
         private val pending = ArrayDeque<String>()
         private val completion = TranscriptionCompletion()
@@ -150,7 +151,7 @@ class MicrophoneService : Service() {
                 override fun onOpen(webSocket: WebSocket, response: Response) {
                     // Manual VAD marks button press and release. SMART yields polished dictation.
                     val config = JSONObject().put("setup", JSONObject()
-                        .put("model", "models/gemini-3.5-transcribe-live")
+                        .put("model", liveModelResource(model))
                         .put("generationConfig", JSONObject().put("responseModalities", org.json.JSONArray().put("TEXT")))
                         .put("realtimeInputConfig", JSONObject().put("automaticActivityDetection", JSONObject().put("disabled", true)))
                         .put("inputAudioTranscription", JSONObject().put("mode", "SMART")))

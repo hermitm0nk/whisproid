@@ -2,6 +2,8 @@ package dev.hermitm0nk.flowbubble.data
 
 import android.content.Context
 import android.util.Base64
+import dev.hermitm0nk.flowbubble.core.DEFAULT_TRANSCRIPTION_MODEL
+import dev.hermitm0nk.flowbubble.core.normalizeModelId
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -35,6 +37,16 @@ class SettingsStore(context: Context) {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key()) }
             prefs.edit().putString("key_iv", Base64.encodeToString(cipher.iv, Base64.NO_WRAP))
                 .putString("key_ciphertext", Base64.encodeToString(cipher.doFinal(value.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP)).apply()
+        }
+    var model: String
+        get() = normalizeModelId(prefs.getString("model", null))
+        set(value) {
+            val normalized = value.trim().removePrefix("models/").trim()
+            if (normalized.isEmpty() || normalized == DEFAULT_TRANSCRIPTION_MODEL) {
+                prefs.edit().remove("model").apply()
+            } else {
+                prefs.edit().putString("model", normalized).apply()
+            }
         }
     var bubbleSizeDp: Int
         get() = prefs.getInt("size", 58)
